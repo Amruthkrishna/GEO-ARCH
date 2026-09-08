@@ -13,7 +13,7 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, File, UploadFile, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import pandas as pd
@@ -251,4 +251,76 @@ async def predict_csv_upload(file: UploadFile = File(...)):
         io.BytesIO(stream.getvalue().encode("utf-8")),
         media_type="text/csv",
         headers={"Content-Disposition": f"attachment; filename={filename_out}"}
+    )
+@app.get("/api/v1/prospectivity/districts")
+def get_districts():
+    """Return districts available in the precomputed prospectivity outputs."""
+    return {
+        "districts": [
+            "Balaghat",
+            "Bhandara",
+            "Chhindwara",
+            "Nagpur"
+        ]
+    }
+@app.get("/api/v1/prospectivity/summary/{district}")
+def get_district_summary(district: str):
+    """Return precomputed prospectivity statistics for a district."""
+    summary_file = BASE_DIR / "output" / "master" / "district_summary.json"
+
+    if not summary_file.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="District summary data not found"
+        )
+
+    valid_districts = ["Balaghat", "Bhandara", "Chhindwara", "Nagpur"]
+
+    matched = next(
+        (d for d in valid_districts if d.lower() == district.lower()),
+        None
+    )
+
+    if matched is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Unknown district. Available districts: {valid_districts}"
+        )
+
+    import json
+
+    summaries = json.loads(summary_file.read_text())
+
+    return summaries[matched]
+@app.get("/api/v1/prospectivity/map/{district}")
+def get_prospectivity_map(district: str):
+    """Serve the precomputed prospectivity GeoTIFF for a district."""
+
+    raster_dir = BASE_DIR / "output" / "master" / "rasters"
+
+    raster_files = {
+        "balaghat": raster_dir / "balaghat_prospectivity.tif",
+        "bhandara": raster_dir / "bhandara_prospectivity.tif",
+        "chhindwara": raster_dir / "chhindwara_prospectivity.tif",
+        "nagpur": raster_dir / "nagpur_prospectivity.tif",
+    }
+
+    raster_path = raster_files.get(district.lower())
+
+    if raster_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Unknown district. Available districts: Balaghat, Bhandara, Chhindwara, Nagpur"
+        )
+
+    if not raster_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail=f"Raster not found for {district}"
+        )
+
+    return FileResponse(
+        path=raster_path,
+        media_type="image/tiff",
+        filename=raster_path.name
     )

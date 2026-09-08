@@ -1,0 +1,54 @@
+{
+  "Balaghat": {
+    "district": "Balaghat",
+    "total_cells": 924269,
+    "average_prospectivity": 0.2329,
+    "maximum_prospectivity": 0.9657,
+    "tier_counts": {
+      "Very Low": 477121,
+      "Low": 236780,
+      "Moderate": 144802,
+      "High": 63579,
+      "Very High": 1987
+    }
+  },
+  "Bhandara": {
+    "district": "Bhandara",
+    "total_cells": 469880,
+    "average_prospectivity": 0.2542,
+    "maximum_prospectivity": 0.9341,
+    "tier_counts": {
+      "Very Low": 219610,
+      "Low": 150586,
+      "Moderate": 75286,
+      "High": 23652,
+      "Very High": 746
+    }
+  },
+  "Chhindwara": {
+    "district": "Chhindwara",
+    "total_cells": 1180942,
+    "average_prospectivity": 0.2126,
+    "maximum_prospectivity": 0.9326,
+    "tier_counts": {
+      "Very Low": 642009,
+      "Low": 429268,
+      "Moderate": 89991,
+      "High": 19513,
+      "Very High": 161
+    }
+  },
+  "Nagpur": {
+    "district": "Nagpur",
+    "total_cells": 992824,
+    "average_prospectivity": 0.2711,
+    "maximum_prospectivity": 0.9471,
+    "tier_counts": {
+      "Very Low": 371095,
+      "Low": 449299,
+      "Moderate": 130775,
+      "High": 35954,
+      "Very High": 5701
+    }
+  }
+}
