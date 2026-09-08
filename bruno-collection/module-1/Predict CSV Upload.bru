@@ -1,0 +1,15 @@
+meta {
+  name: Predict CSV Upload
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{MODULE1_HOST}}/api/v1/prospectivity/predict-csv
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  file: @file(data/MOIL_prospectivity_dataset.csv)
+}

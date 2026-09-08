@@ -1,0 +1,19 @@
+meta {
+  name: Predict Production Shortfall
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{MODULE2_HOST}}/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "mine_name": "Balaghat Mine",
+    "expected_production_tonnes": 15000.0,
+    "equipment_availability": 82.5
+  }
+}
