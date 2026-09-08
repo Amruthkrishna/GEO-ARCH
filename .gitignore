@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
+
+# Large generated Model 1 outputs
+module-1/output/*.csv
+module-1/output/master/*.csv
+module-1/output/master/*.geojson
