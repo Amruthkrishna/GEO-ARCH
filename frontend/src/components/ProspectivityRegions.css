@@ -1,0 +1,94 @@
+.regions-card {
+  padding: 16px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.regions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.regions-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.regions-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.view-all {
+  font-size: 12px;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.view-all:hover { opacity: 0.7; }
+
+.regions-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.regions-table thead tr th {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0 0 9px;
+  text-align: left;
+}
+
+.regions-table tbody tr {
+  border-top: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.15s;
+}
+
+.regions-table tbody tr:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.regions-table td {
+  padding: 9px 6px 9px 0;
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+
+.rank-cell {
+  color: rgba(255,255,255,0.3);
+  font-size: 12px;
+  width: 20px;
+}
+
+.region-cell {
+  color: var(--text-primary);
+  font-weight: 500;
+  padding-right: 8px;
+}
+
+.score-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.resource-cell {
+  color: rgba(255,255,255,0.55);
+  font-size: 12px;
+  text-align: right;
+}

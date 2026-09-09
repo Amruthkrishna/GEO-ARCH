@@ -1,9 +1,0 @@
-{
-  "version": "1",
-  "name": "SIH-2026 Platform API",
-  "type": "collection",
-  "ignore": [
-    "node_modules",
-    ".git"
-  ]
-}

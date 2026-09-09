@@ -1,3 +1,10 @@
+.env
+__pycache__/
+bruno-collection/
+venv/
+.idea/
+.idea
+
 # Python
 __pycache__/
 *.py[cod]
