@@ -1,4 +1,5 @@
-import { Mountain, Crosshair, Factory, AlertTriangle } from 'lucide-react'
+import { useState } from 'react'
+import { Mountain, Crosshair, Factory, AlertTriangle, Filter, Calendar, MapPin, Radio } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import ProspectivityMap from '../components/ProspectivityMap'
 import ProductionForecastChart from '../components/ProductionForecastChart'
@@ -15,8 +16,8 @@ const kpiCards = [
     trendLabel: kpiData.estimatedResources.trendLabel,
     trendUp: kpiData.estimatedResources.trendUp,
     sparkline: kpiData.estimatedResources.sparkline,
-    color: '#22c55e',
-    iconBg: 'rgba(34,197,94,0.15)',
+    color: '#0F766E',
+    iconBg: 'rgba(15, 118, 110, 0.1)',
   },
   {
     icon: Crosshair,
@@ -26,77 +27,105 @@ const kpiCards = [
     trendLabel: kpiData.highPotentialProspects.trendLabel,
     trendUp: kpiData.highPotentialProspects.trendUp,
     sparkline: kpiData.highPotentialProspects.sparkline,
-    color: '#8b5cf6',
-    iconBg: 'rgba(139,92,246,0.15)',
+    color: '#2563EB',
+    iconBg: 'rgba(37, 99, 235, 0.1)',
   },
   {
     icon: Factory,
-    label: 'Current Production',
+    label: 'Current Production Run-Rate',
     value: kpiData.currentProduction.value,
     trend: kpiData.currentProduction.trend,
     trendLabel: kpiData.currentProduction.trendLabel,
     trendUp: kpiData.currentProduction.trendUp,
     sparkline: kpiData.currentProduction.sparkline,
-    color: '#3b82f6',
-    iconBg: 'rgba(59,130,246,0.15)',
+    color: '#16A34A',
+    iconBg: 'rgba(22, 163, 74, 0.1)',
   },
   {
     icon: AlertTriangle,
-    label: 'Projected Shortfall (Next 12 Months)',
+    label: 'Projected Shortfall (Next 12M)',
     value: kpiData.projectedShortfall.value,
     trend: kpiData.projectedShortfall.trend,
     trendLabel: kpiData.projectedShortfall.trendLabel,
     trendUp: kpiData.projectedShortfall.trendUp,
     sparkline: kpiData.projectedShortfall.sparkline,
-    color: '#f59e0b',
-    iconBg: 'rgba(245,158,11,0.15)',
+    color: '#D97706',
+    iconBg: 'rgba(217, 119, 6, 0.1)',
   },
 ]
 
 export default function Dashboard() {
+  const [selectedRegion, setSelectedRegion] = useState('All Regions')
+
   return (
     <div className="dashboard">
-
-      {/* Welcome Banner */}
-      <div className="welcome-section">
-        <div className="welcome-left">
-          <h1 className="welcome-title">Welcome back, Senthil!</h1>
-          <p className="welcome-sub">Turning satellite data into manganese opportunities.</p>
+      {/* Executive Command Header */}
+      <div className="dashboard-header">
+        <div className="dashboard-header-text">
+          <div className="dashboard-badge-row">
+            <span className="executive-tag">Executive Command Center</span>
+            <span className="basin-tag">Central India Manganese Basin (Sausar Belt)</span>
+          </div>
+          <h1 className="dashboard-title">Mining Intelligence Overview</h1>
+          <p className="dashboard-sub">
+            Monitor exploration potential, production shortfall risks, and operational intelligence across active concessions.
+          </p>
         </div>
-        <div className="welcome-right">
-          <div className="date-badge">
-            <span className="cal-icon">📅</span>
-            <span>{dateRange}</span>
+
+        {/* Compact Context Filter Bar */}
+        <div className="dashboard-context-bar saas-card">
+          <div className="context-item">
+            <MapPin size={13} className="context-icon" />
+            <select
+              value={selectedRegion}
+              onChange={(e) => setSelectedRegion(e.target.value)}
+              className="context-select"
+            >
+              <option value="All Regions">All Regions (MP & MH)</option>
+              <option value="Balaghat">Balaghat Deep Belt</option>
+              <option value="Bhandara">Bhandara-Tumsar Corridor</option>
+              <option value="Nagpur">Nagpur North Sector</option>
+              <option value="Chhindwara">Chhindwara South Horizon</option>
+            </select>
           </div>
-          <div className="live-badge">
-            <span className="live-dot" />
-            Live Data
+
+          <div className="context-divider" />
+
+          <div className="context-item">
+            <Calendar size={13} className="context-icon" />
+            <span className="context-text">{dateRange}</span>
           </div>
-          <div className="explore-text">
-            <span>EXPLORE</span>
-            <span>ANALYZE</span>
-            <span>UNLOCK A BRIGHTER</span>
-            <span>TOMORROW</span>
+
+          <div className="context-divider" />
+
+          <div className="context-item live">
+            <span className="live-indicator-dot" />
+            <span className="context-text-live">Sentinel-2 & Ground IoT Synced</span>
           </div>
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI 4-Card Grid */}
       <div className="kpi-grid">
-        {kpiCards.map(card => (
+        {kpiCards.map((card) => (
           <StatCard key={card.label} {...card} />
         ))}
       </div>
 
-      {/* Prospectivity Map */}
-      <ProspectivityMap />
-
-      {/* Bottom Row */}
-      <div className="bottom-row">
-        <ProductionForecastChart />
-        <ProspectivityRegions />
+      {/* Primary GIS Map Workspace */}
+      <div className="dashboard-map-container">
+        <ProspectivityMap />
       </div>
 
+      {/* Bottom Operational Analytics Split */}
+      <div className="dashboard-bottom-split">
+        <div className="split-chart-area">
+          <ProductionForecastChart />
+        </div>
+        <div className="split-regions-area">
+          <ProspectivityRegions />
+        </div>
+      </div>
     </div>
   )
 }

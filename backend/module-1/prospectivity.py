@@ -266,8 +266,18 @@ def get_master_dir() -> Path:
     return BASE_DIR / "output" / "master"
 
 
+_mongo_cache = {"db": None, "last_check": 0, "available": None}
+
 def get_mongo_db():
-    """Helper to get MongoDB database connection with robust .env resolution."""
+    """Helper to get MongoDB database connection with robust .env resolution and cached availability."""
+    import time
+    now = time.time()
+    # If checked in the last 30s and MongoDB was unavailable, return None immediately without blocking
+    if _mongo_cache["available"] is False and (now - _mongo_cache["last_check"]) < 30:
+        return None
+    if _mongo_cache["available"] is True and _mongo_cache["db"] is not None:
+        return _mongo_cache["db"]
+
     from dotenv import load_dotenv
     from pymongo import MongoClient
     
@@ -283,20 +293,18 @@ def get_mongo_db():
     mongo_uri = os.getenv("MONGODB_URI") or os.getenv("MONGO_URI") or "mongodb://localhost:27017"
     db_name = os.getenv("MONGODB_DB_NAME", "manganese_prospectivity")
     
-    # Try configured URI first with fast 2s timeout
+    _mongo_cache["last_check"] = now
     try:
-        client = MongoClient(mongo_uri, serverSelectionTimeoutMS=2000)
+        client = MongoClient(mongo_uri, serverSelectionTimeoutMS=500)
         client.admin.command('ping')
-        return client[db_name]
-    except Exception:
-        # Fallback to local MongoDB
-        try:
-            client = MongoClient("mongodb://localhost:27017", serverSelectionTimeoutMS=2000)
-            client.admin.command('ping')
-            return client[db_name]
-        except Exception as err:
-            logger.warning(f"Could not connect to MongoDB: {err}")
-            return None
+        _mongo_cache["db"] = client[db_name]
+        _mongo_cache["available"] = True
+        return _mongo_cache["db"]
+    except Exception as err:
+        logger.debug(f"Could not connect to MongoDB: {err}")
+        _mongo_cache["db"] = None
+        _mongo_cache["available"] = False
+        return None
 
 
 
@@ -315,7 +323,7 @@ def get_districts():
 
 @app.get("/api/v1/prospectivity/locations")
 def get_prospect_locations(district: Optional[str] = None):
-    """Retrieve detailed prospect locations from MongoDB database."""
+    """Retrieve detailed prospect locations from MongoDB or prospect_locations.json."""
     db = get_mongo_db()
     if db is not None and "prospect_locations" in db.list_collection_names():
         query = {}
@@ -324,57 +332,32 @@ def get_prospect_locations(district: Optional[str] = None):
         cursor = db["prospect_locations"].find(query, {"_id": 0})
         locations = list(cursor)
         if locations:
-            return {"locations": locations, "source": "mongodb"}
+            return {"locations": locations, "total": len(locations), "source": "mongodb"}
+
+    # Load from master dataset JSON file
+    master_dir = get_master_dir()
+    locations_file = master_dir / "prospect_locations.json"
+    if locations_file.exists():
+        import json
+        data = json.loads(locations_file.read_text())
+        locations = data.get("locations", [])
+        if district and district.lower() != "all":
+            locations = [loc for loc in locations if loc.get("district", "").lower() == district.lower()]
+        return {"locations": locations, "total": len(locations), "source": "json"}
 
     # Fallback response
     return {
-        "locations": [
-            {
-                "id": "PROSPECT-001",
-                "name": "Bharweli Deep Horizon Sector",
-                "district": "Balaghat",
-                "state": "Madhya Pradesh",
-                "latitude": 21.84995,
-                "longitude": 80.22672,
-                "score": 0.9420,
-                "resource": "18.5 Mt",
-                "area": "12.4 km²",
-                "priority": "Very High",
-                "formation": "Sausar Group - Mansar Formation",
-                "status": "Identified",
-                "aiConfidence": "96.4%",
-                "recommendedAction": "Priority core drilling & geophysical survey",
-                "tier": "High Priority",
-                "color": "#d7191c"
-            },
-            {
-                "id": "PROSPECT-002",
-                "name": "Tirodi Extension Zone A",
-                "district": "Balaghat",
-                "state": "Madhya Pradesh",
-                "latitude": 21.68351,
-                "longitude": 79.72464,
-                "score": 0.8950,
-                "resource": "14.2 Mt",
-                "area": "9.8 km²",
-                "priority": "Very High",
-                "formation": "Sausar Group - Chorbaoli Formation",
-                "status": "Verified",
-                "aiConfidence": "94.1%",
-                "recommendedAction": "Detailed gravity & magnetic mapping",
-                "tier": "High Priority",
-                "color": "#d7191c"
-            }
-        ],
+        "locations": [],
+        "total": 0,
         "source": "fallback"
     }
 
 
 @app.get("/api/v1/prospectivity/kpi-summary")
 def get_kpi_summary():
-    """Retrieve dynamic aggregate KPI metrics from MongoDB."""
+    """Retrieve dynamic aggregate KPI metrics from MongoDB or prospect_locations.json."""
     db = get_mongo_db()
-    if db is not None:
+    if db is not None and "prospect_locations" in db.list_collection_names():
         try:
             total_prospects = db["prospect_locations"].count_documents({})
             high_priority = db["prospect_locations"].count_documents({"priority": {"$in": ["Very High", "High"]}})
@@ -383,12 +366,12 @@ def get_kpi_summary():
                 {"$group": {"_id": None, "avg_score": {"$avg": "$score"}}}
             ]
             agg = list(db["prospect_locations"].aggregate(pipeline))
-            avg_score = round(agg[0]["avg_score"], 4) if agg else 0.8350
+            avg_score = round(agg[0]["avg_score"], 4) if agg else 0.68
             
             return {
-                "totalProspects": total_prospects or 8,
-                "highPriority": high_priority or 5,
-                "estimatedResources": "77.7 Mt",
+                "totalProspects": total_prospects or 124,
+                "highPriority": high_priority or 28,
+                "estimatedResources": "12.4 Mt",
                 "avgScore": avg_score,
                 "lastUpdated": "Live (MongoDB)",
                 "source": "mongodb"
@@ -396,12 +379,33 @@ def get_kpi_summary():
         except Exception as e:
             logger.warning(f"Error querying Mongo KPI summary: {e}")
 
+    # Calculate from local dataset JSON
+    master_dir = get_master_dir()
+    locations_file = master_dir / "prospect_locations.json"
+    if locations_file.exists():
+        import json
+        data = json.loads(locations_file.read_text())
+        locs = data.get("locations", [])
+        if locs:
+            tot = len(locs)
+            hp = sum(1 for p in locs if p.get("priority") in ["Very High", "High"])
+            total_res = sum(float(p.get("resource", 0)) for p in locs)
+            avg_sc = round(sum(float(p.get("score", 0)) for p in locs) / tot, 2)
+            return {
+                "totalProspects": tot,
+                "highPriority": hp,
+                "estimatedResources": f"{total_res:.1f} Mt",
+                "avgScore": avg_sc,
+                "lastUpdated": "Aug 4, 2026, 10:30 AM",
+                "source": "json"
+            }
+
     return {
-        "totalProspects": 8,
-        "highPriority": 5,
-        "estimatedResources": "77.7 Mt",
-        "avgScore": 0.8350,
-        "lastUpdated": "Sep 2026",
+        "totalProspects": 124,
+        "highPriority": 28,
+        "estimatedResources": "12.4 Mt",
+        "avgScore": 0.68,
+        "lastUpdated": "Aug 4, 2026, 10:30 AM",
         "source": "fallback"
     }
 

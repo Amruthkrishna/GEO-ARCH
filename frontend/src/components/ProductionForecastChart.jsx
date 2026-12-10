@@ -10,7 +10,8 @@ import {
   ReferenceLine,
 } from 'recharts'
 import { productionForecastData, forecastSummary } from '../data/mockData'
-import { TrendingUp, BarChart2 } from 'lucide-react'
+import { TrendingUp, BarChart2, ShieldCheck, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import './ProductionForecastChart.css'
 
 const fmtY = (v) => {
@@ -22,12 +23,16 @@ const fmtY = (v) => {
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null
   return (
-    <div className="chart-tooltip">
-      <p className="tooltip-label">{label}</p>
-      {payload.map(p => (
-        <p key={p.name} style={{ color: p.color, fontSize: 12, marginTop: 2 }}>
-          {p.name}: {p.value ? p.value.toLocaleString() : 'N/A'} t
-        </p>
+    <div className="forecast-chart-tooltip saas-card">
+      <div className="tooltip-month">{label} 2026</div>
+      {payload.map((p) => (
+        <div key={p.name} className="tooltip-item">
+          <span className="tooltip-dot" style={{ backgroundColor: p.color }} />
+          <span className="tooltip-name">{p.name}:</span>
+          <strong className="tooltip-val">
+            {p.value ? p.value.toLocaleString() : 'N/A'} tonnes
+          </strong>
+        </div>
       ))}
     </div>
   )
@@ -36,107 +41,129 @@ const CustomTooltip = ({ active, payload, label }) => {
 export default function ProductionForecastChart() {
   return (
     <div className="forecast-section">
-      <div className="forecast-chart-card glass-card">
+      <div className="forecast-chart-card saas-card">
         <div className="forecast-header">
           <div className="forecast-title-row">
-            <BarChart2 size={17} color="#00e5ff" />
-            <span className="forecast-title">Production Forecast</span>
+            <div className="forecast-icon-wrap">
+              <BarChart2 size={16} />
+            </div>
+            <div>
+              <h3 className="forecast-title">Production Trajectory & Forecast</h3>
+              <span className="forecast-sub">Central India Operational Run-Rate vs AI Projections</span>
+            </div>
           </div>
           <div className="forecast-legend-row">
-            <span className="leg-item" style={{ color: '#3b82f6' }}>— Actual Production</span>
-            <span className="leg-item" style={{ color: '#22c55e' }}>-- AI Forecast</span>
+            <div className="leg-item">
+              <span className="leg-line actual" />
+              <span>Actual Production</span>
+            </div>
+            <div className="leg-item">
+              <span className="leg-line forecast" />
+              <span>AI Forecast</span>
+            </div>
+            <Link to="/production-forecast" className="forecast-more-link" title="Full operational model">
+              <span>Full Analytics</span>
+              <ArrowRight size={12} />
+            </Link>
           </div>
         </div>
 
-        <ResponsiveContainer width="100%" height={195}>
-          <ComposedChart
-            data={productionForecastData}
-            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-          >
-            <defs>
-              <linearGradient id="actualGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="forecastGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#22c55e" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="#22c55e" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis
-              dataKey="month"
-              tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              tickFormatter={fmtY}
-              tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }}
-              axisLine={false}
-              tickLine={false}
-              width={40}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            <ReferenceLine
-              x="Jul"
-              stroke="rgba(255,255,255,0.18)"
-              strokeDasharray="4 4"
-              label={{
-                value: 'Forecast →',
-                fill: 'rgba(255,255,255,0.3)',
-                fontSize: 10,
-                position: 'insideTopRight',
-                dx: 6,
-              }}
-            />
-            <Area
-              type="monotone"
-              dataKey="actual"
-              stroke="#3b82f6"
-              strokeWidth={2}
-              fill="url(#actualGrad)"
-              dot={false}
-              name="Actual"
-              connectNulls={false}
-            />
-            <Line
-              type="monotone"
-              dataKey="forecast"
-              stroke="#22c55e"
-              strokeWidth={2}
-              strokeDasharray="6 3"
-              dot={false}
-              name="AI Forecast"
-              connectNulls={false}
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
+        <div className="chart-wrapper">
+          <ResponsiveContainer width="100%" height={210}>
+            <ComposedChart
+              data={productionForecastData}
+              margin={{ top: 12, right: 12, left: -10, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="actualAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0F766E" stopOpacity={0.2} />
+                  <stop offset="100%" stopColor="#0F766E" stopOpacity={0.0} />
+                </linearGradient>
+                <linearGradient id="forecastAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2563EB" stopOpacity={0.15} />
+                  <stop offset="100%" stopColor="#2563EB" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+              <XAxis
+                dataKey="month"
+                tick={{ fill: '#6B7280', fontSize: 11 }}
+                axisLine={{ stroke: '#E5E7EB' }}
+                tickLine={false}
+              />
+              <YAxis
+                tickFormatter={fmtY}
+                tick={{ fill: '#6B7280', fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={48}
+              />
+              <Tooltip content={<CustomTooltip />} />
+              <ReferenceLine
+                x="Jul"
+                stroke="#94A3B8"
+                strokeDasharray="4 4"
+                label={{
+                  value: 'Forecast Start →',
+                  fill: '#6B7280',
+                  fontSize: 10,
+                  position: 'insideTopRight',
+                  dx: 6,
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="actual"
+                stroke="#0F766E"
+                strokeWidth={2.2}
+                fill="url(#actualAreaGrad)"
+                dot={{ r: 3, fill: '#0F766E', strokeWidth: 1.5, stroke: '#FFFFFF' }}
+                name="Actual"
+                connectNulls={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="forecast"
+                stroke="#2563EB"
+                strokeWidth={2.2}
+                strokeDasharray="6 3"
+                dot={{ r: 3, fill: '#2563EB', strokeWidth: 1.5, stroke: '#FFFFFF' }}
+                name="AI Forecast"
+                connectNulls={false}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
-      <div className="forecast-summary">
-        <div className="summary-card glass-card">
-          <div className="summary-label">Next 12 Months</div>
+      <div className="forecast-summary-column">
+        <div className="summary-card saas-card">
+          <span className="summary-label">Next 12 Months Projection</span>
           <div className="summary-value">{forecastSummary.next12Months}</div>
           <div className="summary-trend">
-            <TrendingUp size={13} color="#22c55e" />
-            <span style={{ color: '#22c55e', fontWeight: 600 }}>{forecastSummary.growth}</span>
+            <TrendingUp size={13} className="trend-icon" />
+            <span className="trend-pct">{forecastSummary.growth}</span>
+            <span className="trend-vs">vs. annual target</span>
           </div>
-          <div className="summary-bar-mini">
-            <div className="bar-fill-mini" style={{ width: '56%', background: '#22c55e' }} />
+          <div className="summary-progress-bg">
+            <div className="summary-progress-fill" style={{ width: '68%' }} />
           </div>
         </div>
-        <div className="summary-card glass-card">
-          <div className="summary-label">Model Confidence</div>
+
+        <div className="summary-card saas-card">
+          <div className="summary-top-row">
+            <span className="summary-label">AI Model Confidence</span>
+            <ShieldCheck size={14} className="confidence-icon" />
+          </div>
           <div className="summary-value">{forecastSummary.modelConfidence}</div>
-          <div className="confidence-bar">
+          <div className="summary-trend">
+            <span className="model-tag">ARIMA + Gradient Boosted Ensemble</span>
+          </div>
+          <div className="summary-progress-bg">
             <div
-              className="confidence-fill"
+              className="summary-progress-fill confidence"
               style={{ width: forecastSummary.modelConfidence }}
             />
-          </div>
-          <div className="summary-bar-mini">
-            <div className="bar-fill-mini" style={{ width: forecastSummary.modelConfidence, background: 'linear-gradient(90deg,#3b82f6,#22c55e)' }} />
           </div>
         </div>
       </div>

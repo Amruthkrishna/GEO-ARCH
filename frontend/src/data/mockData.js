@@ -97,5 +97,5 @@ export const forecastSummary = {
   modelConfidence: '87%',
 };
 
-export const userInfo = { name: 'Senthil Kumar', initials: 'SK', role: 'Project Team' };
+export const userInfo = { name: 'Amruth Krishna', initials: 'AK', role: 'Chief Exploration Geologist' };
 export const dateRange = 'Aug 4, 2026 - Sept 4, 2026';

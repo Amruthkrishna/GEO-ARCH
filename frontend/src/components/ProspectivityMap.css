@@ -1,92 +1,488 @@
-.map-section { overflow: hidden; padding: 0; }
-
-.map-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 16px; gap: 12px; flex-wrap: wrap;
-  border-bottom: 1px solid rgba(0,229,255,0.07);
-}
-.map-title-row { display: flex; align-items: center; gap: 7px; }
-.map-title { font-size: 14.5px; font-weight: 600; color: #fff; font-family: 'Space Grotesk', sans-serif; }
-.map-info-icon {
-  width: 17px; height: 17px; border-radius: 50%; background: rgba(255,255,255,0.1);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 10px; color: rgba(255,255,255,0.45); cursor: pointer; font-style: normal;
-}
-.map-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.map-ctrl-btn {
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 8px; color: rgba(255,255,255,0.7); font-size: 12px;
-  font-family: 'Inter', sans-serif; padding: 5px 11px; cursor: pointer;
-  transition: all 0.2s; white-space: nowrap;
-}
-.map-ctrl-btn:hover { border-color: rgba(0,229,255,0.3); color: #fff; }
-.caret { font-size: 10px; opacity: 0.55; margin-left: 4px; }
-
-.map-view-toggle {
-  display: flex; background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden;
-}
-.toggle-btn {
-  background: transparent; border: none; color: rgba(255,255,255,0.45);
-  font-size: 12px; font-family: 'Inter', sans-serif; padding: 5px 11px;
-  cursor: pointer; transition: all 0.2s;
-}
-.toggle-btn.active { background: rgba(0,140,255,0.3); color: #fff; }
-.map-fullscreen {
-  width: 30px; height: 30px; background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.1); border-radius: 7px;
-  color: rgba(255,255,255,0.55); font-size: 15px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+.gis-map-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  position: relative;
+  transition: all var(--transition-normal);
 }
 
-.map-body { position: relative; height: 310px; }
-.leaflet-container { background: #1a2035 !important; }
+.gis-fullscreen {
+  position: fixed !important;
+  inset: 16px !important;
+  z-index: 1000 !important;
+  height: calc(100vh - 32px) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
 
-/* Location label tooltip */
-.map-tooltip {
-  background: rgba(8,12,24,0.9) !important; border: 1px solid rgba(0,229,255,0.32) !important;
-  border-radius: 6px !important; color: #fff !important; font-size: 11px !important;
-  font-family: 'Inter', sans-serif !important; padding: 3px 8px !important;
-  box-shadow: 0 0 12px rgba(0,229,255,0.15) !important; white-space: nowrap !important;
+/* Header */
+.gis-header {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  flex-wrap: wrap;
 }
-.map-tooltip::before, .map-tooltip::after { display: none !important; }
 
-/* Popup */
-.prospect-popup .leaflet-popup-content-wrapper {
-  background: rgba(10,15,32,0.96) !important;
-  border: 1px solid rgba(0,229,255,0.28) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(0,180,255,0.12) !important;
-  color: #fff !important;
-  min-width: 210px;
+.gis-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-.prospect-popup .leaflet-popup-tip { background: rgba(10,15,32,0.96) !important; }
-.prospect-popup .leaflet-popup-close-button { color: rgba(255,255,255,0.5) !important; font-size: 16px !important; }
 
-.popup-inner { padding: 4px 2px; }
-.popup-header {
-  font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700;
-  color: #fff; border-bottom: 1px solid rgba(0,229,255,0.15); padding-bottom: 8px; margin-bottom: 8px;
+.gis-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.popup-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 10px; }
-.popup-key { font-size: 11px; color: rgba(255,255,255,0.45); white-space: nowrap; }
-.popup-val { font-size: 12px; font-weight: 600; color: #fff; }
-.score-val { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; }
-.popup-badge { font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 12px; }
-.badge-very-high { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
-.badge-high      { background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); }
-.badge-medium    { background: rgba(59,130,246,0.2); color: #3b82f6; border: 1px solid rgba(59,130,246,0.4); }
-.badge-low       { background: rgba(34,197,94,0.2);  color: #22c55e; border: 1px solid rgba(34,197,94,0.4);  }
 
-/* Legend */
-.map-legend {
-  position: absolute; bottom: 18px; left: 14px; z-index: 1000;
-  background: rgba(8,12,24,0.88); border: 1px solid rgba(0,229,255,0.18);
-  border-radius: 10px; padding: 10px 13px; backdrop-filter: blur(10px); min-width: 175px;
+.gis-title {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
 }
-.legend-title { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.75); margin-bottom: 7px; letter-spacing: 0.04em; }
-.legend-gradient {
-  height: 9px; border-radius: 5px; margin-bottom: 5px;
-  background: linear-gradient(to right, #3b82f6, #06b6d4, #22c55e, #eab308, #f97316, #ef4444);
+
+.gis-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background-color: var(--accent-primary-subtle);
+  color: var(--accent-primary);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  text-transform: uppercase;
 }
-.legend-labels { display: flex; justify-content: space-between; font-size: 9px; color: rgba(255,255,255,0.45); }
+
+.gis-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Toolbar */
+.gis-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gis-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.gis-select-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.gis-select {
+  appearance: none;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 6px 26px 6px 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: all var(--transition-fast);
+}
+
+.gis-select:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+}
+
+.gis-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.gis-btn:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.gis-btn-icon {
+  padding: 6px 8px;
+}
+
+/* Disclaimer Banner */
+.gis-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background-color: #FFFBEB;
+  border-bottom: 1px solid #FDE68A;
+  font-size: 11.5px;
+  color: #92400E;
+  line-height: 1.35;
+}
+
+.disclaimer-icon {
+  color: #D97706;
+  flex-shrink: 0;
+}
+
+/* Map Viewport */
+.gis-viewport {
+  position: relative;
+  height: 520px;
+  width: 100%;
+  background-color: #F1F5F9;
+  overflow: hidden;
+}
+
+.gis-fullscreen .gis-viewport {
+  height: calc(100% - 100px);
+}
+
+.gis-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background-color: #F1F5F9;
+}
+
+/* Loading & Error States */
+.gis-loading-state,
+.gis-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  gap: 10px;
+  background-color: var(--bg-subtle);
+}
+
+.gis-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(15, 118, 110, 0.15);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.gis-loading-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gis-loading-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.gis-error-icon {
+  color: var(--status-critical);
+}
+
+.gis-error-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gis-error-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  max-width: 440px;
+}
+
+/* Floating GIS Legend */
+.gis-floating-legend {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  z-index: 400;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-md);
+  min-width: 220px;
+}
+
+.legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.legend-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.legend-subtitle {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.legend-gradient-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #3B82F6, #06B6D4, #22C55E, #EAB308, #DC2626);
+  margin-bottom: 4px;
+}
+
+.legend-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.legend-classes {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  color: var(--text-secondary);
+}
+
+.legend-class-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.class-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Floating Target Detail Panel (Drawer) */
+.gis-target-panel {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 330px;
+  max-height: calc(100% - 28px);
+  background-color: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  animation: slideIn 200ms ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.target-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+}
+
+.target-id-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-secondary);
+  background-color: var(--accent-secondary-subtle);
+  padding: 1px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.target-name {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.target-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.target-close-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.target-metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.target-metric-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.target-metric-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.target-metric-val.highlight {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.target-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.target-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.info-key {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.info-val {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: right;
+}
+
+.target-evidence-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.evidence-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent-primary);
+}
+
+.evidence-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.target-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+  font-size: 11px;
+}
+
+.target-confidence {
+  color: var(--text-muted);
+}
+
+.target-confidence strong {
+  color: var(--status-success);
+  margin-left: 4px;
+}
+
+.target-dossier-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-secondary);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.target-dossier-link:hover {
+  text-decoration: underline;
+}

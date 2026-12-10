@@ -10,17 +10,17 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, EmailStr
 from dotenv import load_dotenv
 
-# This loads variables from the local .env or file.env file
-if os.path.exists(".env"):
-    load_dotenv(".env")
-elif os.path.exists("file.env"):
-    load_dotenv("file.env")
+# This loads variables from the local .env, file.env, or parent .env files
+for env_candidate in [".env", "file.env", "../.env", "../../.env"]:
+    if os.path.exists(env_candidate):
+        load_dotenv(env_candidate)
+        break
 else:
     load_dotenv()
 
-# Read them
-MONGO_URI = os.getenv("MONGO_URI")
-SECRET_KEY = os.getenv("SECRET_KEY")
+# Read them with safe fallbacks
+MONGO_URI = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or "mongodb://localhost:27017"
+SECRET_KEY = os.getenv("SECRET_KEY") or "manganese_sih_secret_key_2026_default_jwt"
 
 # --- Configuration & Security ---
 ALGORITHM = "HS256"
